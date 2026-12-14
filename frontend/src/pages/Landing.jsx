@@ -364,7 +364,10 @@ export default function Landing() {
             {/* Phone image */}
             <img
               src="/phone-hero.png"
-              alt="TurboStore App"
+              alt="TurboStore app showing a virtual number receiving an SMS verification code"
+              width={1230}
+              height={1278}
+              fetchPriority="high"
               className="phone-float"
               style={{
                 height: 520,
@@ -764,13 +767,20 @@ console.`}<span style={{ color: '#2DD4BF' }}>log</span>{`(`}<span style={{ color
 
             {/* Right: company links spread horizontally */}
             <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px 0' }}>
-              {['About', 'Contact', 'FAQ', 'Terms', 'Privacy', 'Refunds', 'Cookies'].map((l, i, arr) => (
-                <span key={l} style={{ display: 'flex', alignItems: 'center' }}>
-                  <a href="#" style={{ fontSize: 14, fontWeight: 500, color: 'rgba(255,255,255,0.35)', textDecoration: 'none', padding: '4px 18px', transition: 'color .15s' }}
+              {/* Real internal links only — Terms/Privacy/etc. will be added once those pages exist. */}
+              {[
+                { to: '/virtual-numbers', label: 'Virtual Numbers' },
+                { to: '/social-media-services', label: 'Social Media Services' },
+                { to: '/guides', label: 'Guides' },
+                { to: '/guides/receive-sms-verification-code-online', label: 'SMS Verification Guide' },
+                { to: '/supplier/register', label: 'Become a Supplier' },
+              ].map((l, i, arr) => (
+                <span key={l.to} style={{ display: 'flex', alignItems: 'center' }}>
+                  <Link to={l.to} style={{ fontSize: 14, fontWeight: 500, color: 'rgba(255,255,255,0.45)', textDecoration: 'none', padding: '4px 18px', transition: 'color .15s' }}
                     onMouseEnter={e => e.target.style.color = '#4ADE80'}
-                    onMouseLeave={e => e.target.style.color = 'rgba(255,255,255,0.35)'}>
-                    {l}
-                  </a>
+                    onMouseLeave={e => e.target.style.color = 'rgba(255,255,255,0.45)'}>
+                    {l.label}
+                  </Link>
                   {i < arr.length - 1 && (
                     <span style={{ width: 1, height: 13, background: 'rgba(255,255,255,0.1)', display: 'inline-block' }} />
                   )}

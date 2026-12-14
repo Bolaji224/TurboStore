@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, Suspense } from 'react'
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard, Users, ShoppingCart, Wallet, Receipt,
@@ -263,7 +263,7 @@ export default function AdminLayout() {
 
         {/* Content */}
         <main style={{ flex: 1, padding: 'clamp(14px, 3vw, 24px)', background: '#0F1117', overflowY: 'auto' }}>
-          <Outlet />
+          <Suspense fallback={<div style={{ padding: 24, color: 'var(--text-muted)' }}>Loading…</div>}><Outlet /></Suspense>
         </main>
       </div>
     </div>

@@ -4,6 +4,7 @@ import { Search, ShoppingCart, Check, X, ArrowRight, RefreshCw } from 'lucide-re
 import { useColors } from '../../context/ThemeContext'
 import { useAuth } from '../../context/AuthContext'
 import api from '../../services/api'
+import { track, item } from '../../analytics/analytics'
 
 const CATEGORIES = ['All', 'Social', 'AI Apps', 'Finance', 'Shopping', 'Gaming']
 
@@ -246,6 +247,7 @@ export default function BuyNumber() {
   // When a service is selected, fetch the live best price across all providers
   const handleSelect = useCallback(async (service) => {
     setSelected(service)
+    track('select_item', { item_list_name: 'virtual_number_services', items: [item({ id: `${country.code}:${service.code}`, name: service.name, category: 'virtual_number', category2: country.code })] })
     setLivePrice(null)
     setConfirm(true)
     setLoadingPrice(true)
@@ -269,6 +271,12 @@ export default function BuyNumber() {
       service_name:    selected.name,
       idempotency_key: idempotencyKey,
     })
+    // Sent without the phone number or OTP; customer_price is in kobo.
+    const order = res.data?.order
+    if (order) {
+      const value = Number(order.customer_price) / 100
+      track('purchase', { transaction_id: order.id, currency: 'NGN', value, items: [item({ id: `${country.code}:${selected.code}`, name: selected.name, category: 'virtual_number', category2: country.code, price: value })] })
+    }
     setConfirm(false)
     navigate('/dashboard/orders')
   }, [country, selected])
@@ -331,7 +339,7 @@ export default function BuyNumber() {
                       || (resolvedCode && c.code.toLowerCase() === resolvedCode)
                   })
                   .map(c => (
-                    <button key={c.code} onClick={() => { setCountry(c); setShowCountry(false); setCountrySearch('') }}
+                    <button key={c.code} onClick={() => { setCountry(c); setShowCountry(false); setCountrySearch(''); track('country_selected', { country_code: c.code, location: 'buy_number' }) }}
                       style={{ width: '100%', padding: '9px 14px', display: 'flex', alignItems: 'center', gap: 10, border: 'none', background: country?.code === c.code ? colors.hoverBg : 'transparent', borderRadius: 8, cursor: 'pointer', fontFamily: 'inherit' }}>
                       <span style={{ fontSize: 13, fontWeight: 600, color: colors.text }}>{c.name}</span>
                       <span style={{ fontSize: 12, color: colors.textMuted, marginLeft: 'auto' }}>{c.iso || c.code}</span>

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, Suspense } from 'react'
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard, PhoneCall, ClipboardList, Wallet,
@@ -395,7 +395,7 @@ export default function DashboardLayout() {
         </div>
 
         <div style={{ padding: 'clamp(14px, 3vw, 24px)', background: 'var(--page-bg)', minHeight: 'calc(100vh - 60px)' }}>
-          <Outlet />
+          <Suspense fallback={<div style={{ padding: 24, color: 'var(--text-muted)' }}>Loading…</div>}><Outlet /></Suspense>
         </div>
       </div>
 

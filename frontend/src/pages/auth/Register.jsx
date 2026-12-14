@@ -4,6 +4,7 @@ import { Eye, EyeOff, Mail, Lock, User } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import AuthLayout from '../../components/layout/AuthLayout'
 import { API_URL } from '../../services/api'
+import { track } from '../../analytics/analytics'
 
 function GoogleIcon() {
   return (
@@ -34,6 +35,7 @@ export default function Register() {
     setLoading(true)
     try {
       await register(form.name, form.email, form.password, form.password_confirmation)
+      track('sign_up', { method: 'email' })
       navigate('/dashboard')
     } catch (err) {
       const errors = err.response?.data?.errors

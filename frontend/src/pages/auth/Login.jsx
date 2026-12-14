@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { track } from '../../analytics/analytics'
 import { Link, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, Mail, Lock, Fingerprint } from 'lucide-react'
 import { startAuthentication } from '@simplewebauthn/browser'
@@ -32,6 +33,7 @@ export default function Login() {
     setLoading(true)
     try {
       await login(form.email, form.password)
+      track('login', { method: 'email' })
       navigate('/dashboard')
     } catch (err) {
       setError(err.response?.data?.message || 'Invalid email or password.')
@@ -56,6 +58,7 @@ export default function Login() {
       const { token } = verifyRes.data
 
       localStorage.setItem('ts_token', token)
+      track('login', { method: 'passkey' })
       // Reload user state via context
       window.location.href = '/dashboard'
     } catch (err) {
