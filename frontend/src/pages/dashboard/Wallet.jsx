@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom'
 import { useTheme } from '../../context/ThemeContext'
 import { useAuth } from '../../context/AuthContext'
 import api from '../../services/api'
+import { loadPaystack } from '../../services/loadScript'
+import { track } from '../../analytics/analytics'
 
 const quickAmounts = [1000, 2000, 5000, 10000, 20000, 50000]
 
@@ -28,6 +30,8 @@ export default function Wallet() {
   }, [])
 
   useEffect(() => { loadWallet() }, [loadWallet])
+  // Warm up the Paystack script while the user types an amount.
+  useEffect(() => { loadPaystack().catch(() => {}) }, [])
 
   async function handleFund(e) {
     e.preventDefault()
@@ -37,6 +41,15 @@ export default function Wallet() {
     setError('')
     setLoading(true)
     setPsStatus(null)
+
+    // Make sure the Paystack script is available before creating a pending payment.
+    try {
+      await loadPaystack()
+    } catch {
+      setError('Could not load the payment window. Check your connection and try again.')
+      setLoading(false)
+      return
+    }
 
     // Step 1: create pending payment record
     let initData
@@ -79,6 +92,7 @@ export default function Wallet() {
       },
     })
 
+    track('wallet_funding_initiated', { currency: 'NGN', value: amt, payment_method: 'paystack' })
     handler.openIframe()
   }
 
@@ -90,6 +104,9 @@ export default function Wallet() {
     api.post('/wallet/fund/verify-inline', { reference })
       .then(res => {
         if (res.data?.status === 'success') {
+          // Only fired after the server has verified the payment with Paystack.
+          const credited = Number(res.data?.amount_naira)
+          track('wallet_funding_success', { currency: 'NGN', payment_method: 'paystack', ...(credited > 0 ? { value: credited } : {}) })
           setPsStatus('success')
           setPsMessage('')
           setLoading(false)

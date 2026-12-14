@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/prerender.jsx --outDir dist-ssr --emptyOutDir && node scripts/seo-build.mjs && node scripts/seo-check.mjs",
+    "seo:build": "node scripts/seo-build.mjs && node scripts/seo-check.mjs",
     "lint": "oxlint",
     "preview": "vite preview"
   },

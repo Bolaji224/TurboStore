@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { track } from '../../analytics/analytics'
 
 export default function SocialCallback() {
   const navigate = useNavigate()
@@ -20,6 +21,8 @@ export default function SocialCallback() {
 
     localStorage.setItem('ts_token', token)
     setUserFromToken(token)
+    // Google OAuth covers both new and returning users; reported as a login.
+    track('login', { method: 'google' })
     navigate('/dashboard', { replace: true })
   }, [])
 

@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom'
 import { ArrowLeft, CheckCircle, Star, Package, AlertCircle } from 'lucide-react'
 import { useAuth } from '../../../context/AuthContext'
 import api from '../../../services/api'
+import { track, item } from '../../../analytics/analytics'
 
 const PLATFORM_COLORS = {
   facebook:  '#1877F2',
@@ -68,6 +69,11 @@ export default function MarketplaceServiceDetail() {
         if (svc.vendor && !svc.vendor_name) svc.vendor_name = svc.vendor.business_name
         if (svc.category && !svc.category_name) svc.category_name = svc.category.name
         setService(svc)
+        track('view_item', {
+          currency: 'NGN',
+          value: Math.round((svc.starting_price_kobo || 0) / 100),
+          items: [item({ id: svc.slug || svc.id, name: svc.title || svc.name, category: 'social_media_service', category2: svc.category_name, price: Math.round((svc.starting_price_kobo || 0) / 100) })],
+        })
       })
       .catch(e => setError(e.response?.data?.message || 'Service not found'))
       .finally(() => setLoading(false))
@@ -87,6 +93,14 @@ export default function MarketplaceServiceDetail() {
         idempotency_key:  generateIdempotencyKey(),
       })
       const ref = res.data.order?.reference || res.data.reference
+      // Never include the free-text requirements (may contain account details).
+      const value = Math.round((service.starting_price_kobo || 0) / 100)
+      track('purchase', {
+        transaction_id: ref,
+        currency: 'NGN',
+        value,
+        items: [item({ id: service.slug || service.id, name: service.title || service.name, category: 'social_media_service', category2: service.category_name, price: value })],
+      })
       setToast('Order placed successfully!')
       setTimeout(() => {
         navigate(`/dashboard/marketplace/orders/${ref}`)
